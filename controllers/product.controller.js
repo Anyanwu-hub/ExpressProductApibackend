@@ -1,67 +1,61 @@
-const Product = require('../models/product.model.js');
+const products = [];
+let currentId = 1;
 
-
-const getProducts = async (req, res) => {
-    try {
-        const products = await Product.find({});
-        res.status(200).json(products);
-    } catch (error) {
-        res.status(500).json({ message: error.message });
-    }
-}
-
-const getProduct = async (req, res) => {
-    try {
-        const product = await Product.findById(req.params.id)
-        if (!product) {
-            return res.status(404).json({ message: 'Product not found' })
-        }
-        res.status(200).json(product)
-    } catch (error) {
-        res.status(500).json({ message: error.message })
-    }
+// GET all products
+const getProducts = (req, res) => {
+    res.status(200).json(products);
 };
 
-
-const createProduct = async (req, res) => {
-  try {
-    const product = await Product.create(req.body)
-    res.status(201).json(product)
-  } catch (error) {
-    res.status(500).json({ message: error.message })
-  }
-};
-
-const updateProduct = async (req, res) => {
-   try {
-    const product = await Product.findByIdAndUpdate(
-      req.params.id,
-      req.body,
-      { new: true }
-    )
+// GET single product
+const getProduct = (req, res) => {
+    const product = products.find(p => p.id === Number(req.params.id));
 
     if (!product) {
-      return res.status(404).json({ message: 'Product not found' })
+        return res.status(404).json({ message: 'Product not found' });
     }
 
-    res.status(200).json(product)
-  } catch (error) {
-    res.status(500).json({ message: error.message })
-  }
+    res.status(200).json(product);
 };
 
-const deleteProduct = async (req, res) => {
-    try {
-    const product = await Product.findByIdAndDelete(req.params.id)
+// CREATE product
+const createProduct = (req, res) => {
+    const product = {
+        id: currentId++,
+        name: req.body.name,
+        quantity: req.body.quantity,
+        price: req.body.price
+    };
 
-    if (!product) {
-      return res.status(404).json({ message: 'Product not found' })
+    products.push(product);
+    res.status(201).json(product);
+};
+
+// UPDATE product
+const updateProduct = (req, res) => {
+    const index = products.findIndex(p => p.id === Number(req.params.id));
+
+    if (index === -1) {
+        return res.status(404).json({ message: 'Product not found' });
     }
 
-    res.status(200).json({ message: 'Product deleted successfully' })
-  } catch (error) {
-    res.status(500).json({ message: error.message })
-  }
+    products[index] = {
+        ...products[index],
+        ...req.body
+    };
+
+    res.status(200).json(products[index]);
+};
+
+// DELETE product
+const deleteProduct = (req, res) => {
+    const index = products.findIndex(p => p.id === Number(req.params.id));
+
+    if (index === -1) {
+        return res.status(404).json({ message: 'Product not found' });
+    }
+
+    products.splice(index, 1);
+    res.status(200).json({ message: 'Product deleted successfully' });
 };
 
 module.exports = {
@@ -70,5 +64,4 @@ module.exports = {
     createProduct,
     updateProduct,
     deleteProduct
-
 };
