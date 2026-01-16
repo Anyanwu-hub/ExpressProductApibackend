@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const crypto = require('crypto');
 
 const {
     getProducts,
@@ -9,19 +10,22 @@ const {
     deleteProduct
 } = require('../controllers/product.controller.js');
 
-// GET all products
-router.get('/', getProducts);
+const authenticate = require('../middleware/authenticate');
+const authorizeRole = require('../middleware/authorizeRole');
 
-// GET single product
-router.get('/:id', getProduct);
+// GET all products - any logged-in user
+router.get('/', authenticate, getProducts);
 
-// CREATE product
-router.post('/', createProduct);
+// GET single product - any logged-in user
+router.get('/:id', authenticate, getProduct);
 
-// UPDATE product
-router.put('/:id', updateProduct);
+// CREATE product - only admin
+router.post('/', authenticate, authorizeRole('admin'), createProduct);
 
-// DELETE product
-router.delete('/:id', deleteProduct);
+// UPDATE product - only admin
+router.put('/:id', authenticate, authorizeRole('admin'), updateProduct);
+
+// DELETE product - only admin
+router.delete('/:id', authenticate, authorizeRole('admin'), deleteProduct);
 
 module.exports = router;
