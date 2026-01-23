@@ -1,29 +1,26 @@
-const mongoose = require('mongoose')
+// models/product.model.js
+const mongoose = require('mongoose');
 
 const productSchema = new mongoose.Schema(
   {
     name: {
       type: String,
-      required: [true, 'please enter a product name']
-    },
-    quantity: {
-      type: Number,
-      required: [true, 'please enter product quantity'],
-      default: 0
+      required: true,
+      trim: true
     },
     price: {
       type: Number,
-      required: true,
-      default: 0
+      required: true
     },
-    image: {
-      type: String
+    description: {
+      type: String,
+      trim: true
+    },
+    imageUrl: {
+      type: String, // Stores the Cloudinary URL of the uploaded product image
     }
   },
-  {
-    timestamps: true
-  }
-)
+  { timestamps: true } // Automatically adds createdAt and updatedAt
+);
 
-const Product = mongoose.model('Product', productSchema)
-module.exports = Product
+module.exports = mongoose.model('Product', productSchema);

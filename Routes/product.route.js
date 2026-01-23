@@ -1,31 +1,43 @@
 const express = require('express');
 const router = express.Router();
-const crypto = require('crypto');
+
+const multer = require('multer');
+const { CloudinaryStorage } = require('multer-storage-cloudinary');
+const cloudinary = require('../config/cloudinary');
 
 const {
-    getProducts,
-    getProduct,
-    createProduct,
-    updateProduct,
-    deleteProduct
-} = require('../controllers/product.controller.js');
+  getProducts,
+  getProduct,
+  createProduct,
+  updateProduct,
+  deleteProduct
+} = require('../controllers/product.controller');
 
 const authenticate = require('../middleware/authenticate');
 const authorizeRole = require('../middleware/authorizeRole');
 
-// GET all products - any logged-in user
-router.get('/', authenticate, getProducts);
+const storage = new CloudinaryStorage({
+  cloudinary: cloudinary,
+  params: {
+    folder: 'products',
+    allowed_formats: ['jpg', 'jpeg', 'png']
+  }
+});
 
-// GET single product - any logged-in user
+const upload = multer({ storage });
+
+// CREATE product with image upload (admin only)
+router.post('/', authenticate, authorizeRole('admin'), upload.single('image'), createProduct);
+
+
+// READ
+router.get('/', authenticate, getProducts);
 router.get('/:id', authenticate, getProduct);
 
-// CREATE product - only admin
-router.post('/', authenticate, authorizeRole('admin'), createProduct);
-
-// UPDATE product - only admin
+// UPDATE
 router.put('/:id', authenticate, authorizeRole('admin'), updateProduct);
 
-// DELETE product - only admin
+// DELETE
 router.delete('/:id', authenticate, authorizeRole('admin'), deleteProduct);
 
 module.exports = router;
